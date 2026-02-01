@@ -1,0 +1,1642 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lynx Leesplanner</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+  :root {
+    --cream: #FFF8F0;
+    --amber: #F59E0B;
+    --amber-light: #FDE68A;
+    --amber-dark: #D97706;
+    --green: #166534;
+    --green-light: #BBF7D0;
+    --green-soft: #4ADE80;
+    --brown: #78350F;
+    --brown-light: #D6A96C;
+    --warm-gray: #F5F0EB;
+    --text: #3D2B1F;
+    --text-light: #8B7355;
+    --purple: #7C3AED;
+    --purple-light: #DDD6FE;
+    --orange: #EA580C;
+    --orange-light: #FED7AA;
+    --shadow: 0 4px 24px rgba(120, 53, 15, 0.10);
+    --shadow-hover: 0 8px 32px rgba(120, 53, 15, 0.18);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Forest background pattern */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 10% 20%, rgba(22,101,52,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(245,158,11,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 50%, rgba(120,53,15,0.02) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Subtle paw print pattern */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='140' viewBox='0 0 120 140'%3E%3Cg fill='%23C4956A' opacity='0.06'%3E%3Cellipse cx='40' cy='68' rx='12' ry='14'/%3E%3Cellipse cx='24' cy='44' rx='7' ry='9' transform='rotate(-15 24 44)'/%3E%3Cellipse cx='40' cy='38' rx='6.5' ry='8.5' transform='rotate(5 40 38)'/%3E%3Cellipse cx='56' cy='44' rx='7' ry='9' transform='rotate(15 56 44)'/%3E%3Cellipse cx='66' cy='56' rx='6' ry='8' transform='rotate(30 66 56)'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 120px 140px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* === HEADER === */
+  .header {
+    text-align: center;
+    padding: 30px 20px 20px;
+    position: relative;
+  }
+
+  .lynx-mascot {
+    width: 140px;
+    height: 140px;
+    margin: 0 auto 16px;
+    position: relative;
+    animation: bobble 3s ease-in-out infinite;
+  }
+
+  @keyframes bobble {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .lynx-mascot svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .header h1 {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: var(--brown);
+    margin-bottom: 4px;
+    letter-spacing: -0.5px;
+  }
+
+  .header h1 span {
+    color: var(--amber-dark);
+  }
+
+  .header p.subtitle {
+    font-size: 1rem;
+    color: var(--text-light);
+    font-weight: 600;
+  }
+
+  /* === PAWS DECORATION === */
+  .paw-trail {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin: 16px 0;
+    opacity: 0.25;
+  }
+
+  .paw-trail span {
+    font-size: 1.1rem;
+    transform: rotate(-20deg);
+  }
+
+  .paw-trail span:nth-child(even) {
+    transform: rotate(20deg);
+  }
+
+  /* === WEEK NAVIGATION === */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 24px 0 20px;
+  }
+
+  .week-nav button {
+    background: white;
+    border: 2px solid var(--brown-light);
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--brown);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  .week-nav button:hover {
+    background: var(--amber-light);
+    border-color: var(--amber);
+    transform: scale(1.08);
+  }
+
+  .week-nav button:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .week-title {
+    text-align: center;
+    min-width: 220px;
+  }
+
+  .week-title h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--brown);
+  }
+
+  .week-title .week-dates {
+    font-size: 0.85rem;
+    color: var(--text-light);
+    font-weight: 600;
+  }
+
+  /* === PROGRESS BAR === */
+  .progress-section {
+    background: white;
+    border-radius: var(--radius);
+    padding: 20px 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--text);
+  }
+
+  .progress-count {
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--amber-dark);
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 16px;
+    background: var(--warm-gray);
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--amber), var(--green-soft));
+    border-radius: 99px;
+    transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .progress-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    animation: shimmer 2s infinite;
+  }
+
+  @keyframes shimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
+  }
+
+  .motivation-message {
+    text-align: center;
+    margin-top: 12px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--green);
+    min-height: 24px;
+    transition: opacity 0.3s;
+  }
+
+  /* === DAY CARDS === */
+  .days-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .day-card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .day-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .day-header {
+    padding: 12px 20px;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .day-header .day-icon {
+    font-size: 1.1rem;
+  }
+
+  .day-ma .day-header { background: linear-gradient(135deg, #EF4444, #DC2626); }
+  .day-di .day-header { background: linear-gradient(135deg, #F97316, #EA580C); }
+  .day-wo .day-header { background: linear-gradient(135deg, #EAB308, #CA8A04); }
+  .day-do .day-header { background: linear-gradient(135deg, #22C55E, #16A34A); }
+  .day-vr .day-header { background: linear-gradient(135deg, #3B82F6, #2563EB); }
+  .day-za .day-header { background: linear-gradient(135deg, #8B5CF6, #7C3AED); }
+  .day-zo .day-header { background: linear-gradient(135deg, #EC4899, #DB2777); }
+
+  .day-exercises {
+    padding: 8px 12px;
+  }
+
+  /* === EXERCISE ITEMS === */
+  .exercise {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 12px;
+    border-radius: 12px;
+    transition: all 0.2s;
+    user-select: none;
+    -webkit-user-select: none;
+    position: relative;
+  }
+
+  .exercise:hover {
+    background: var(--warm-gray);
+  }
+
+  .exercise.done {
+    opacity: 0.65;
+  }
+
+  .exercise.done .exercise-text {
+    text-decoration: line-through;
+    text-decoration-color: var(--brown-light);
+    text-decoration-thickness: 2px;
+  }
+
+  .check-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 3px solid #D1D5DB;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+
+  .exercise.done .check-circle {
+    border-color: var(--green-soft);
+    background: var(--green-soft);
+    color: white;
+    transform: scale(1.05);
+  }
+
+  .exercise-icon {
+    font-size: 1.6rem;
+    flex-shrink: 0;
+  }
+
+  .exercise-info {
+    flex: 1;
+  }
+
+  .exercise-text {
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+    transition: all 0.2s;
+  }
+
+  .exercise-meta {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  .exercise-badge {
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+  }
+
+  /* === DRAG & DROP === */
+  .drag-handle {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    cursor: grab;
+    flex-shrink: 0;
+    color: #C4B5A0;
+    transition: all 0.2s;
+    font-size: 1.1rem;
+  }
+
+  .drag-handle:hover {
+    background: var(--amber-light);
+    color: var(--amber-dark);
+  }
+
+  .drag-handle:active {
+    cursor: grabbing;
+  }
+
+  .exercise.dragging {
+    opacity: 0.4;
+    transform: scale(0.95);
+  }
+
+  .day-card.drag-over .day-exercises {
+    background: var(--amber-light);
+    border-radius: 0 0 var(--radius) var(--radius);
+    transition: background 0.2s;
+  }
+
+  .day-exercises.empty-day {
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .empty-day-text {
+    color: #C4B5A0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    font-style: italic;
+  }
+
+  /* === ADD EXERCISE BUTTON === */
+  .add-exercise-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    padding: 10px;
+    margin-top: 4px;
+    border: 2px dashed #D6CFC5;
+    border-radius: 12px;
+    background: transparent;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #B0A48E;
+    transition: all 0.2s;
+  }
+
+  .add-exercise-btn:hover {
+    border-color: var(--amber);
+    color: var(--amber-dark);
+    background: rgba(245, 158, 11, 0.06);
+  }
+
+  .add-exercise-btn .plus {
+    font-size: 1.1rem;
+    line-height: 1;
+  }
+
+  /* === MOVE MENU (mobile-friendly) === */
+  .move-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    padding: 0;
+  }
+
+  .move-btn .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #A0937D;
+  }
+
+  .move-btn:hover .dot {
+    background: var(--amber-dark);
+  }
+
+  .move-btn:hover {
+    background: var(--amber-light);
+    color: var(--amber-dark);
+  }
+
+  .move-menu {
+    position: fixed;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    z-index: 200;
+    overflow: hidden;
+    min-width: 180px;
+    animation: popIn 0.2s ease;
+  }
+
+  .move-menu-title {
+    padding: 10px 14px 6px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light);
+  }
+
+  .move-menu-item {
+    display: block;
+    width: 100%;
+    padding: 10px 14px;
+    border: none;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.15s;
+  }
+
+  .move-menu-item:hover {
+    background: var(--warm-gray);
+  }
+
+  .move-menu-divider {
+    height: 1px;
+    background: #E5E0DA;
+    margin: 4px 0;
+  }
+
+  .move-menu-item.rename-action {
+    color: var(--amber-dark);
+  }
+
+  .move-menu-item.delete-action {
+    color: #DC2626;
+  }
+
+  .move-menu-item.delete-action:hover {
+    background: #FEE2E2;
+  }
+
+  .move-menu-item.category-action {
+    color: var(--green);
+  }
+
+  .move-menu-item.category-current {
+    color: var(--text-light);
+    cursor: default;
+    font-style: italic;
+  }
+
+  /* === INLINE RENAME === */
+  .exercise-rename-input {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text);
+    border: 2px solid var(--amber);
+    border-radius: 8px;
+    padding: 4px 8px;
+    width: 100%;
+    outline: none;
+    background: var(--amber-light);
+    transition: border-color 0.2s;
+  }
+
+  .exercise-rename-input:focus {
+    border-color: var(--amber-dark);
+  }
+
+  /* === DELETE CONFIRM === */
+  .delete-confirm-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.2s;
+  }
+
+  .delete-confirm-overlay.show {
+    display: flex;
+  }
+
+  .delete-confirm-modal {
+    background: white;
+    border-radius: 20px;
+    padding: 32px;
+    text-align: center;
+    max-width: 360px;
+    margin: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .delete-confirm-modal .delete-icon {
+    font-size: 2.5rem;
+    margin-bottom: 12px;
+  }
+
+  .delete-confirm-modal h3 {
+    font-size: 1.2rem;
+    color: var(--brown);
+    margin-bottom: 6px;
+  }
+
+  .delete-confirm-modal p {
+    color: var(--text-light);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+  }
+
+  .delete-confirm-buttons {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .delete-confirm-buttons button {
+    padding: 10px 24px;
+    border-radius: 99px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    border: none;
+    transition: transform 0.2s;
+  }
+
+  .delete-confirm-buttons button:hover {
+    transform: scale(1.05);
+  }
+
+  .btn-cancel {
+    background: var(--warm-gray);
+    color: var(--text);
+  }
+
+  .btn-delete {
+    background: #DC2626;
+    color: white;
+  }
+
+  .badge-lezen {
+    background: #DBEAFE;
+    color: #1D4ED8;
+  }
+
+  .badge-huiswerk {
+    background: var(--purple-light);
+    color: var(--purple);
+  }
+
+  .badge-spelling {
+    background: var(--orange-light);
+    color: var(--orange);
+  }
+
+  /* === CELEBRATION ANIMATION === */
+  @keyframes celebrate {
+    0% { transform: scale(1); }
+    25% { transform: scale(1.15) rotate(-3deg); }
+    50% { transform: scale(1.1) rotate(3deg); }
+    75% { transform: scale(1.05) rotate(-1deg); }
+    100% { transform: scale(1); }
+  }
+
+  .exercise.just-done {
+    animation: celebrate 0.5s ease;
+  }
+
+  /* Confetti burst */
+  @keyframes confetti-fall {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(60px) rotate(360deg); opacity: 0; }
+  }
+
+  .confetti-particle {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    pointer-events: none;
+    animation: confetti-fall 0.8s ease-out forwards;
+  }
+
+  /* === WEEK COMPLETE CELEBRATION === */
+  .week-complete-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s;
+  }
+
+  .week-complete-overlay.show {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .week-complete-modal {
+    background: white;
+    border-radius: 24px;
+    padding: 40px;
+    text-align: center;
+    max-width: 400px;
+    margin: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .week-complete-modal .trophy {
+    font-size: 4rem;
+    margin-bottom: 16px;
+    animation: bobble 2s ease-in-out infinite;
+  }
+
+  .week-complete-modal h3 {
+    font-size: 1.5rem;
+    color: var(--brown);
+    margin-bottom: 8px;
+  }
+
+  .week-complete-modal p {
+    color: var(--text-light);
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+
+  .week-complete-modal button {
+    background: linear-gradient(135deg, var(--amber), var(--amber-dark));
+    color: white;
+    border: none;
+    padding: 12px 32px;
+    border-radius: 99px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.2s;
+  }
+
+  .week-complete-modal button:hover {
+    transform: scale(1.05);
+  }
+
+  /* === FOOTER === */
+  .footer {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--text-light);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .footer .paws {
+    font-size: 1.2rem;
+    letter-spacing: 6px;
+    margin-bottom: 6px;
+  }
+
+  /* === RESPONSIVE === */
+  @media (max-width: 600px) {
+    .container { padding: 12px; }
+    .header h1 { font-size: 1.6rem; }
+    .lynx-mascot { width: 110px; height: 110px; }
+    .week-nav { gap: 8px; }
+    .week-title { min-width: 160px; }
+    .week-title h2 { font-size: 1.2rem; }
+    .exercise { padding: 12px 8px; gap: 10px; }
+    .exercise-icon { font-size: 1.3rem; }
+    .check-circle { width: 30px; height: 30px; }
+    .progress-section { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- Header with Lynx -->
+  <div class="header">
+    <div class="lynx-mascot">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Lynx face -->
+        <defs>
+          <radialGradient id="fur" cx="50%" cy="40%" r="50%">
+            <stop offset="0%" stop-color="#F5DEB3"/>
+            <stop offset="100%" stop-color="#D4A76A"/>
+          </radialGradient>
+        </defs>
+        <!-- Head shape -->
+        <ellipse cx="100" cy="108" rx="62" ry="56" fill="url(#fur)" stroke="#B8860B" stroke-width="2"/>
+        <!-- Ear tufts (left) -->
+        <polygon points="48,62 38,22 58,52" fill="#D4A76A" stroke="#B8860B" stroke-width="2"/>
+        <line x1="38" y1="22" x2="30" y2="8" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+        <line x1="38" y1="22" x2="38" y2="6" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+        <line x1="38" y1="22" x2="46" y2="10" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+        <!-- Ear tufts (right) -->
+        <polygon points="152,62 162,22 142,52" fill="#D4A76A" stroke="#B8860B" stroke-width="2"/>
+        <line x1="162" y1="22" x2="154" y2="8" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+        <line x1="162" y1="22" x2="162" y2="6" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+        <line x1="162" y1="22" x2="170" y2="10" stroke="#3D2B1F" stroke-width="3" stroke-linecap="round"/>
+        <!-- Inner ears -->
+        <polygon points="50,64 42,32 60,56" fill="#FFB6C1" opacity="0.5"/>
+        <polygon points="150,64 158,32 140,56" fill="#FFB6C1" opacity="0.5"/>
+        <!-- Cheek fur (sideburns) -->
+        <path d="M42,90 Q28,100 34,120 Q38,130 48,128 Q44,115 46,100 Z" fill="#E8C990"/>
+        <path d="M158,90 Q172,100 166,120 Q162,130 152,128 Q156,115 154,100 Z" fill="#E8C990"/>
+        <!-- Eyes -->
+        <ellipse cx="76" cy="100" rx="14" ry="15" fill="white"/>
+        <ellipse cx="124" cy="100" rx="14" ry="15" fill="white"/>
+        <ellipse cx="78" cy="100" rx="9" ry="10" fill="#B8860B"/>
+        <ellipse cx="126" cy="100" rx="9" ry="10" fill="#B8860B"/>
+        <ellipse cx="79" cy="99" rx="5" ry="6" fill="#3D2B1F"/>
+        <ellipse cx="127" cy="99" rx="5" ry="6" fill="#3D2B1F"/>
+        <!-- Eye sparkle -->
+        <circle cx="82" cy="96" r="2.5" fill="white"/>
+        <circle cx="130" cy="96" r="2.5" fill="white"/>
+        <!-- Nose -->
+        <ellipse cx="100" cy="118" rx="8" ry="5" fill="#3D2B1F"/>
+        <!-- Mouth -->
+        <path d="M92,124 Q100,132 108,124" fill="none" stroke="#3D2B1F" stroke-width="2" stroke-linecap="round"/>
+        <!-- Whiskers -->
+        <line x1="70" y1="115" x2="35" y2="110" stroke="#8B7355" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="70" y1="120" x2="35" y2="122" stroke="#8B7355" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="130" y1="115" x2="165" y2="110" stroke="#8B7355" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="130" y1="120" x2="165" y2="122" stroke="#8B7355" stroke-width="1.5" stroke-linecap="round"/>
+        <!-- Nose spots -->
+        <circle cx="85" cy="90" r="3" fill="#C4956A" opacity="0.4"/>
+        <circle cx="115" cy="90" r="3" fill="#C4956A" opacity="0.4"/>
+        <circle cx="90" cy="85" r="2" fill="#C4956A" opacity="0.3"/>
+        <circle cx="110" cy="85" r="2" fill="#C4956A" opacity="0.3"/>
+        <!-- Book -->
+        <rect x="68" y="148" width="64" height="42" rx="4" fill="#3B82F6" stroke="#1D4ED8" stroke-width="2"/>
+        <line x1="100" y1="148" x2="100" y2="190" stroke="#1D4ED8" stroke-width="2"/>
+        <line x1="76" y1="158" x2="94" y2="158" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <line x1="76" y1="164" x2="92" y2="164" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+        <line x1="76" y1="170" x2="90" y2="170" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <line x1="106" y1="158" x2="124" y2="158" stroke="white" stroke-width="2" stroke-linecap="round"/>
+        <line x1="106" y1="164" x2="122" y2="164" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+        <line x1="106" y1="170" x2="120" y2="170" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+    </div>
+    <h1><span>Lynx</span> Leesplanner</h1>
+    <p class="subtitle">Dyslexie huiswerk bijhouden</p>
+    <div class="paw-trail">
+      <span>&#x1F43E;</span>
+      <span>&#x1F43E;</span>
+      <span>&#x1F43E;</span>
+      <span>&#x1F43E;</span>
+      <span>&#x1F43E;</span>
+    </div>
+  </div>
+
+  <!-- Week Navigation -->
+  <div class="week-nav">
+    <button id="prevWeek" onclick="changeWeek(-1)" aria-label="Vorige week">&#8249;</button>
+    <div class="week-title">
+      <h2 id="weekLabel">Week 6</h2>
+      <div class="week-dates" id="weekDates">3 - 9 februari</div>
+    </div>
+    <button id="nextWeek" onclick="changeWeek(1)" aria-label="Volgende week">&#8250;</button>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-label">Voortgang deze week</span>
+      <span class="progress-count" id="progressCount">0 / 7</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+    <div class="motivation-message" id="motivation"></div>
+  </div>
+
+  <!-- Day Cards -->
+  <div class="days-grid" id="daysGrid"></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="paws">&#x1F43E; &#x1F43E; &#x1F43E;</div>
+    Sluip als een lynx door je oefeningen!
+  </div>
+</div>
+
+<!-- Week Complete Overlay -->
+<div class="week-complete-overlay" id="weekCompleteOverlay">
+  <div class="week-complete-modal">
+    <div class="trophy">&#x1F3C6;</div>
+    <h3>Geweldig gedaan!</h3>
+    <p>Je hebt alle oefeningen van deze week afgerond! Je bent net zo sterk en slim als een lynx!</p>
+    <button onclick="closeOverlay()">Super! &#x1F43E;</button>
+  </div>
+</div>
+
+<!-- Delete Confirm Overlay -->
+<div class="delete-confirm-overlay" id="deleteConfirmOverlay">
+  <div class="delete-confirm-modal">
+    <div class="delete-icon">&#x1F5D1;&#xFE0F;</div>
+    <h3>Oefening verwijderen?</h3>
+    <p id="deleteConfirmText">Weet je zeker dat je deze oefening wilt verwijderen?</p>
+    <div class="delete-confirm-buttons">
+      <button class="btn-cancel" onclick="closeDeleteConfirm()">Annuleren</button>
+      <button class="btn-delete" id="deleteConfirmBtn">Verwijderen</button>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+
+<script>
+  // === FIREBASE ===
+  const firebaseConfig = {
+    apiKey: "AIzaSyBdfZ7GKSYzgw0Vln7cOPVWjuHXH7lHidY",
+    authDomain: "lynx-leesplanner.firebaseapp.com",
+    databaseURL: "https://lynx-leesplanner-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "lynx-leesplanner",
+    storageBucket: "lynx-leesplanner.firebasestorage.app",
+    messagingSenderId: "103352880355",
+    appId: "1:103352880355:web:1b200be38aab488b4a09d6"
+  };
+
+  let db = null;
+  let firebaseReady = false;
+
+  try {
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.database();
+    firebaseReady = true;
+  } catch (e) {
+    console.warn('Firebase init failed, localStorage only:', e);
+  }
+
+  // Firebase path for a week
+  function firebasePath(weekNum) {
+    return `weeks/week-${weekNum}`;
+  }
+
+  // Clean Firebase array artifacts (null gaps from deletions)
+  function cleanFirebaseData(data) {
+    if (!data) return null;
+    if (data.exercises) {
+      data.exercises = Object.values(data.exercises).filter(e => e !== null && e !== undefined);
+    }
+    if (!data.done) data.done = {};
+    return data;
+  }
+
+  // Write to Firebase (fire-and-forget)
+  function saveToFirebase(weekNum, state) {
+    if (!firebaseReady || !db) return;
+    db.ref(firebasePath(weekNum)).set(state).catch(err => {
+      console.warn('Firebase write failed:', err);
+    });
+  }
+
+  // Read from Firebase (returns Promise)
+  function loadFromFirebase(weekNum) {
+    if (!firebaseReady || !db) return Promise.resolve(null);
+    return db.ref(firebasePath(weekNum)).once('value')
+      .then(snapshot => cleanFirebaseData(snapshot.val()))
+      .catch(err => {
+        console.warn('Firebase read failed:', err);
+        return null;
+      });
+  }
+
+  // Real-time listener for current week
+  let currentWeekListener = null;
+  let lastLocalSaveTime = 0;
+
+  function attachWeekListener(weekNum) {
+    detachWeekListener();
+    if (!firebaseReady || !db) return;
+
+    const ref = db.ref(firebasePath(weekNum));
+    currentWeekListener = { ref, weekNum };
+
+    ref.on('value', (snapshot) => {
+      const data = cleanFirebaseData(snapshot.val());
+      if (!data) return;
+
+      // Skip re-render if we just saved locally (prevents loop)
+      if (Date.now() - lastLocalSaveTime < 500) return;
+
+      localStorage.setItem(storageKey(weekNum), JSON.stringify(data));
+      if (weeks[currentWeekIndex].num === weekNum) {
+        render();
+      }
+    });
+  }
+
+  function detachWeekListener() {
+    if (currentWeekListener) {
+      currentWeekListener.ref.off('value');
+      currentWeekListener = null;
+    }
+  }
+
+  // One-time migration: push localStorage data to Firebase
+  async function migrateLocalStorageToFirebase() {
+    if (!firebaseReady || !db) return;
+    if (localStorage.getItem('lynx-firebase-migrated')) return;
+
+    for (const week of weeks) {
+      const localData = loadWeekState(week.num);
+      if (!localData) continue;
+
+      const firebaseData = await loadFromFirebase(week.num);
+      if (!firebaseData) {
+        await db.ref(firebasePath(week.num)).set(localData).catch(() => {});
+      }
+    }
+    localStorage.setItem('lynx-firebase-migrated', 'true');
+  }
+
+  // Initial sync: fetch Firebase data for current week
+  async function initialFirebaseSync() {
+    if (!firebaseReady || !db) return;
+    const weekNum = weeks[currentWeekIndex].num;
+    const firebaseState = await loadFromFirebase(weekNum);
+    if (firebaseState) {
+      localStorage.setItem(storageKey(weekNum), JSON.stringify(firebaseState));
+      render();
+    }
+  }
+
+  // === DATA ===
+  const weeks = [
+    { num: 6,  label: 'Week 6',  dates: '3 - 9 februari' },
+    { num: 7,  label: 'Week 7',  dates: '10 - 16 februari' },
+    { num: 8,  label: 'Week 8',  dates: '17 - 23 februari' },
+    { num: 9,  label: 'Week 9',  dates: '24 feb - 2 maart' },
+    { num: 10, label: 'Week 10', dates: '3 - 9 maart' },
+    { num: 11, label: 'Week 11', dates: '10 - 16 maart' },
+    { num: 12, label: 'Week 12', dates: '17 - 23 maart' },
+    { num: 13, label: 'Week 13', dates: '24 - 30 maart' },
+  ];
+
+  const days = [
+    { day: 'Maandag',    code: 'ma', icon: '\u{1F31E}' },
+    { day: 'Dinsdag',    code: 'di', icon: '\u{1F31F}' },
+    { day: 'Woensdag',   code: 'wo', icon: '\u{1F33F}' },
+    { day: 'Donderdag',  code: 'do', icon: '\u{1F343}' },
+    { day: 'Vrijdag',    code: 'vr', icon: '\u{2B50}' },
+    { day: 'Zaterdag',   code: 'za', icon: '\u{1F389}' },
+    { day: 'Zondag',     code: 'zo', icon: '\u{2600}\u{FE0F}' },
+  ];
+
+  // Exercise type definitions
+  const exerciseTypes = {
+    lezen:    { icon: '\u{1F4D6}',       badge: 'badge-lezen',    label: 'Lezen' },
+    huiswerk: { icon: '\u{270F}\u{FE0F}', badge: 'badge-huiswerk', label: 'Huiswerk' },
+    spelling: { icon: '\u{1F524}',       badge: 'badge-spelling', label: 'Spelling' },
+  };
+
+  // Default exercises for a new week
+  const defaultExercises = [
+    { id: 'lezen-1',    type: 'lezen',    label: 'Lezen sessie 1',    duration: '15 minuten', icon: '\u{1F4D6}',       day: 'ma' },
+    { id: 'lezen-2',    type: 'lezen',    label: 'Lezen sessie 2',    duration: '15 minuten', icon: '\u{1F4D6}',       day: 'di' },
+    { id: 'huiswerk-1', type: 'huiswerk', label: 'Huiswerk sessie 1', duration: '15 minuten', icon: '\u{270F}\u{FE0F}', day: 'wo' },
+    { id: 'lezen-3',    type: 'lezen',    label: 'Lezen sessie 3',    duration: '15 minuten', icon: '\u{1F4D6}',       day: 'wo' },
+    { id: 'lezen-4',    type: 'lezen',    label: 'Lezen sessie 4',    duration: '15 minuten', icon: '\u{1F4D6}',       day: 'do' },
+    { id: 'huiswerk-2', type: 'huiswerk', label: 'Huiswerk sessie 2', duration: '15 minuten', icon: '\u{270F}\u{FE0F}', day: 'vr' },
+    { id: 'spelling-1', type: 'spelling', label: 'Spelling oefening', duration: '15 minuten', icon: '\u{1F524}',       day: 'za' },
+  ];
+
+  const motivations = [
+    { min: 0, max: 0, msg: 'Klaar om te beginnen? De lynx gelooft in je!' },
+    { min: 1, max: 2, msg: 'Goed bezig! De lynx sluipt met je mee. \u{1F43E}' },
+    { min: 3, max: 4, msg: 'Halverwege! Je bent snel als een lynx! \u{1F43E}\u{1F43E}' },
+    { min: 5, max: 6, msg: 'Bijna klaar! De lynx is trots op je! \u{1F43E}\u{1F43E}\u{1F43E}' },
+    { min: 7, max: 7, msg: 'ALLES AF! Je bent een echte lynx-kampioen! \u{1F3C6}' },
+  ];
+
+  const confettiColors = ['#F59E0B', '#22C55E', '#3B82F6', '#8B5CF6', '#EF4444', '#EC4899'];
+
+  // === STATE ===
+  let currentWeekIndex = 0;
+  let openMoveMenu = null;
+  let pendingDeleteId = null;
+
+  // Determine the current real week to start on
+  (function setInitialWeek() {
+    const now = new Date();
+    const weekStarts = [
+      new Date(2026, 1, 3),  new Date(2026, 1, 10), new Date(2026, 1, 17),
+      new Date(2026, 1, 24), new Date(2026, 2, 3),  new Date(2026, 2, 10),
+      new Date(2026, 2, 17), new Date(2026, 2, 24),
+    ];
+    for (let i = weekStarts.length - 1; i >= 0; i--) {
+      if (now >= weekStarts[i]) { currentWeekIndex = i; break; }
+    }
+  })();
+
+  // === STORAGE ===
+  // Each week stores its own full exercise list (allows rename/delete per week)
+  function storageKey(weekNum) {
+    return `lynx-planner-v2-week-${weekNum}`;
+  }
+
+  function loadWeekState(weekNum) {
+    try {
+      const d = localStorage.getItem(storageKey(weekNum));
+      if (d) return JSON.parse(d);
+    } catch {}
+    return null;
+  }
+
+  function saveWeekState(weekNum, state) {
+    localStorage.setItem(storageKey(weekNum), JSON.stringify(state));
+    lastLocalSaveTime = Date.now();
+    saveToFirebase(weekNum, state);
+  }
+
+  function getWeekState(weekNum) {
+    const saved = loadWeekState(weekNum);
+    if (saved) return saved;
+    // Create default state
+    return {
+      exercises: defaultExercises.map(ex => ({ ...ex })),
+      done: {},
+    };
+  }
+
+  // Migrate from v1 format (layout + done keys)
+  (function migrateData() {
+    weeks.forEach(w => {
+      if (loadWeekState(w.num)) return; // already migrated
+
+      // Try v1 format (layout + done)
+      const v1Done = localStorage.getItem(`lynx-planner-week-${w.num}-done`);
+      const v1Layout = localStorage.getItem(`lynx-planner-week-${w.num}-layout`);
+      if (v1Done || v1Layout) {
+        const done = v1Done ? JSON.parse(v1Done) : {};
+        const layout = v1Layout ? JSON.parse(v1Layout) : {};
+        const exercises = defaultExercises.map(ex => ({
+          ...ex,
+          day: layout[ex.id] || ex.day,
+        }));
+        saveWeekState(w.num, { exercises, done });
+        localStorage.removeItem(`lynx-planner-week-${w.num}-done`);
+        localStorage.removeItem(`lynx-planner-week-${w.num}-layout`);
+        return;
+      }
+
+      // Try v0 format (old single key)
+      const v0 = localStorage.getItem(`lynx-planner-week-${w.num}`);
+      if (v0) {
+        try {
+          const parsed = JSON.parse(v0);
+          const mapping = {
+            'ma-lezen': 'lezen-1', 'di-lezen': 'lezen-2',
+            'wo-huiswerk': 'huiswerk-1', 'wo-lezen': 'lezen-3',
+            'do-lezen': 'lezen-4', 'vr-huiswerk': 'huiswerk-2',
+            'za-spelling': 'spelling-1',
+          };
+          const done = {};
+          for (const [oldId, val] of Object.entries(parsed)) {
+            const newId = mapping[oldId];
+            if (newId) done[newId] = val;
+          }
+          saveWeekState(w.num, { exercises: defaultExercises.map(ex => ({ ...ex })), done });
+          localStorage.removeItem(`lynx-planner-week-${w.num}`);
+        } catch {}
+      }
+    });
+  })();
+
+  // Build a day->exercises map
+  function buildDayMap(exercises) {
+    const map = {};
+    days.forEach(d => map[d.code] = []);
+    exercises.forEach(ex => {
+      const dayCode = ex.day || 'ma';
+      if (map[dayCode]) map[dayCode].push(ex);
+    });
+    return map;
+  }
+
+  // === RENDER ===
+  function render() {
+    const week = weeks[currentWeekIndex];
+    const state = getWeekState(week.num);
+    const dayMap = buildDayMap(state.exercises);
+
+    // Week header
+    document.getElementById('weekLabel').textContent = week.label;
+    document.getElementById('weekDates').textContent = week.dates;
+    document.getElementById('prevWeek').disabled = currentWeekIndex === 0;
+    document.getElementById('nextWeek').disabled = currentWeekIndex === weeks.length - 1;
+
+    // Count done
+    const totalExercises = state.exercises.length;
+    let totalDone = 0;
+    state.exercises.forEach(ex => { if (state.done[ex.id]) totalDone++; });
+
+    // Progress
+    document.getElementById('progressCount').textContent = `${totalDone} / ${totalExercises}`;
+    const pct = totalExercises > 0 ? (totalDone / totalExercises) * 100 : 0;
+    document.getElementById('progressFill').style.width = `${pct}%`;
+
+    // Motivation
+    const ratio = totalExercises > 0 ? totalDone / totalExercises : 0;
+    let mot;
+    if (totalExercises === 0) mot = 'Geen oefeningen deze week.';
+    else if (ratio === 0) mot = 'Klaar om te beginnen? De lynx gelooft in je!';
+    else if (ratio < 0.4) mot = 'Goed bezig! De lynx sluipt met je mee. \u{1F43E}';
+    else if (ratio < 0.7) mot = 'Halverwege! Je bent snel als een lynx! \u{1F43E}\u{1F43E}';
+    else if (ratio < 1) mot = 'Bijna klaar! De lynx is trots op je! \u{1F43E}\u{1F43E}\u{1F43E}';
+    else mot = 'ALLES AF! Je bent een echte lynx-kampioen! \u{1F3C6}';
+    document.getElementById('motivation').textContent = mot;
+
+    // Days grid
+    const grid = document.getElementById('daysGrid');
+    grid.innerHTML = '';
+
+    days.forEach(dayData => {
+      const card = document.createElement('div');
+      card.className = `day-card day-${dayData.code}`;
+      card.dataset.day = dayData.code;
+
+      card.addEventListener('dragover', handleDragOver);
+      card.addEventListener('dragenter', handleDragEnter);
+      card.addEventListener('dragleave', handleDragLeave);
+      card.addEventListener('drop', handleDrop);
+
+      const exercises = dayMap[dayData.code] || [];
+
+      let exercisesHtml = '';
+      if (exercises.length === 0) {
+        exercisesHtml = '<div class="empty-day-text">Sleep een oefening hierheen</div>';
+      }
+
+      exercises.forEach(ex => {
+        const isDone = !!state.done[ex.id];
+        const safeLabel = ex.label.replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+        exercisesHtml += `
+          <div class="exercise ${isDone ? 'done' : ''}"
+               data-id="${ex.id}"
+               draggable="true">
+            <div class="drag-handle" title="Versleep naar andere dag">&#x2630;</div>
+            <div class="check-circle" onclick="toggleExercise('${ex.id}', event)">${isDone ? '\u2713' : ''}</div>
+            <div class="exercise-icon">${ex.icon}</div>
+            <div class="exercise-info">
+              <div class="exercise-text">${ex.label}</div>
+              <div class="exercise-meta">${ex.duration}</div>
+            </div>
+            <div class="exercise-badge badge-${ex.type}">${ex.type}</div>
+            <button class="move-btn" onclick="openActionMenu('${ex.id}', event)" title="Acties"><span class="dot"></span><span class="dot"></span><span class="dot"></span></button>
+          </div>
+        `;
+      });
+
+      card.innerHTML = `
+        <div class="day-header">
+          <span class="day-icon">${dayData.icon}</span>
+          ${dayData.day}
+        </div>
+        <div class="day-exercises ${exercises.length === 0 ? 'empty-day' : ''}">
+          ${exercisesHtml}
+          <button class="add-exercise-btn" onclick="addExercise('${dayData.code}')">
+            <span class="plus">+</span> Oefening toevoegen
+          </button>
+        </div>
+      `;
+
+      grid.appendChild(card);
+    });
+
+    // Attach drag events
+    grid.querySelectorAll('.exercise[draggable]').forEach(el => {
+      el.addEventListener('dragstart', handleDragStart);
+      el.addEventListener('dragend', handleDragEnd);
+    });
+  }
+
+  // === DRAG AND DROP ===
+  let draggedExerciseId = null;
+
+  function handleDragStart(e) {
+    draggedExerciseId = this.dataset.id;
+    this.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', this.dataset.id);
+  }
+
+  function handleDragEnd(e) {
+    this.classList.remove('dragging');
+    draggedExerciseId = null;
+    document.querySelectorAll('.day-card.drag-over').forEach(c => c.classList.remove('drag-over'));
+  }
+
+  function handleDragOver(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  }
+
+  function handleDragEnter(e) {
+    e.preventDefault();
+    const card = e.currentTarget;
+    card.classList.add('drag-over');
+  }
+
+  function handleDragLeave(e) {
+    const card = e.currentTarget;
+    // Only remove if we actually left the card (not entering a child)
+    if (!card.contains(e.relatedTarget)) {
+      card.classList.remove('drag-over');
+    }
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    const card = e.currentTarget;
+    card.classList.remove('drag-over');
+    const targetDay = card.dataset.day;
+    const exId = e.dataTransfer.getData('text/plain') || draggedExerciseId;
+
+    if (exId && targetDay) {
+      moveExercise(exId, targetDay);
+    }
+  }
+
+  // === ACTION MENU (rename / category / delete) ===
+  function openActionMenu(exerciseId, event) {
+    event.stopPropagation();
+    closeMoveMenu();
+
+    const btn = event.target.closest('.move-btn');
+    const btnRect = btn.getBoundingClientRect();
+
+    const menu = document.createElement('div');
+    menu.className = 'move-menu';
+    menu.onclick = e => e.stopPropagation();
+
+    // Find current exercise type
+    const week = weeks[currentWeekIndex];
+    const state = getWeekState(week.num);
+    const currentEx = state.exercises.find(e => e.id === exerciseId);
+    const currentType = currentEx ? currentEx.type : '';
+
+    menu.innerHTML =
+      `<div class="move-menu-title">Categorie</div>` +
+      Object.entries(exerciseTypes).map(([type, info]) => {
+        const isCurrent = type === currentType;
+        return `<button class="move-menu-item category-action ${isCurrent ? 'category-current' : ''}"
+                  ${isCurrent ? 'disabled' : ''}
+                  onclick="changeCategoryAndClose('${exerciseId}', '${type}')"
+                >${info.icon} ${info.label}${isCurrent ? ' (nu)' : ''}</button>`;
+      }).join('') +
+      `<div class="move-menu-divider"></div>
+       <button class="move-menu-item rename-action" onclick="startRename('${exerciseId}')">&#x270F;&#xFE0F; Hernoemen</button>
+       <button class="move-menu-item delete-action" onclick="confirmDelete('${exerciseId}')">&#x1F5D1;&#xFE0F; Verwijderen</button>`;
+
+    document.body.appendChild(menu);
+    openMoveMenu = menu;
+
+    // Position: align right edge with button, below the button
+    const menuRect = menu.getBoundingClientRect();
+    let top = btnRect.bottom + 4;
+    let left = btnRect.right - menuRect.width;
+
+    // Keep within viewport
+    if (left < 8) left = 8;
+    if (top + menuRect.height > window.innerHeight - 8) {
+      top = btnRect.top - menuRect.height - 4;
+    }
+
+    menu.style.top = top + 'px';
+    menu.style.left = left + 'px';
+
+    setTimeout(() => {
+      document.addEventListener('click', closeMoveMenuOnOutside, { once: true });
+    }, 10);
+  }
+
+  function closeMoveMenu() {
+    if (openMoveMenu) {
+      openMoveMenu.remove();
+      openMoveMenu = null;
+    }
+  }
+
+  function closeMoveMenuOnOutside(e) {
+    if (openMoveMenu && !openMoveMenu.contains(e.target)) {
+      closeMoveMenu();
+    }
+  }
+
+  function moveExercise(exerciseId, targetDay) {
+    const week = weeks[currentWeekIndex];
+    const state = getWeekState(week.num);
+    const ex = state.exercises.find(e => e.id === exerciseId);
+    if (ex) {
+      ex.day = targetDay;
+      saveWeekState(week.num, state);
+      render();
+    }
+  }
+
+  // === CATEGORY CHANGE ===
+  function changeCategoryAndClose(exerciseId, newType) {
+    closeMoveMenu();
+    changeCategory(exerciseId, newType);
+  }
+
+  function changeCategory(exerciseId, newType) {
+    const week = weeks[currentWeekIndex];
+    const state = getWeekState(week.num);
+    const ex = state.exercises.find(e => e.id === exerciseId);
+    if (ex && exerciseTypes[newType]) {
+      ex.type = newType;
+      ex.icon = exerciseTypes[newType].icon;
+      saveWeekState(week.num, state);
+      render();
+    }
+  }
+
+  // === ADD EXERCISE ===
+  function addExercise(dayCode) {
+    const week = weeks[currentWeekIndex];
+    const state = getWeekState(week.num);
+
+    // Generate unique ID
+    const id = 'ex-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+
+    // Default to 'lezen' type
+    const typeInfo = exerciseTypes.lezen;
+    state.exercises.push({
+      id,
+      type: 'lezen',
+      label: 'Nieuwe oefening',
+      duration: '15 minuten',
+      icon: typeInfo.icon,
+      day: dayCode,
+    });
+
+    saveWeekState(week.num, state);
+    render();
+
+    // Auto-start rename on the new exercise
+    setTimeout(() => startRename(id), 50);
+  }
+
+  // === RENAME ===
+  function startRename(exerciseId) {
+    closeMoveMenu();
+    const week = weeks[currentWeekIndex];
+    const state = getWeekState(week.num);
+    const ex = state.exercises.find(e => e.id === exerciseId);
+    if (!ex) return;
+
+    const exerciseEl = document.querySelector(`.exercise[data-id="${exerciseId}"]`);
+    if (!exerciseEl) return;
+
+    const textEl = exerciseEl.querySelector('.exercise-text');
+    const currentLabel = ex.label;
+
+    // Replace text with input
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.className = 'exercise-rename-input';
+    input.value = currentLabel;
+    input.setAttribute('maxlength', '50');
+
+    textEl.replaceWith(input);
+    input.focus();
+    input.select();
+
+    function finishRename() {
+      const newLabel = input.value.trim();
+      if (newLabel && newLabel !== currentLabel) {
+        ex.label = newLabel;
+        saveWeekState(week.num, state);
+      }
+      render();
+    }
+
+    input.addEventListener('blur', finishRename);
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); input.blur(); }
+      if (e.key === 'Escape') { input.value = currentLabel; input.blur(); }
+    });
+  }
+
+  // === DELETE ===
+  function confirmDelete(exerciseId) {
+    closeMoveMenu();
+    const week = weeks[currentWeekIndex];
+    const state = getWeekState(week.num);
+    const ex = state.exercises.find(e => e.id === exerciseId);
+    if (!ex) return;
+
+    pendingDeleteId = exerciseId;
+    document.getElementById('deleteConfirmText').textContent =
+      `Weet je zeker dat je "${ex.label}" wilt verwijderen uit ${week.label}?`;
+    document.getElementById('deleteConfirmOverlay').classList.add('show');
+
+    // Wire up the confirm button (replace to remove old listeners)
+    const btn = document.getElementById('deleteConfirmBtn');
+    const newBtn = btn.cloneNode(true);
+    btn.replaceWith(newBtn);
+    newBtn.addEventListener('click', executeDelete);
+  }
+
+  function executeDelete() {
+    if (!pendingDeleteId) return;
+    const week = weeks[currentWeekIndex];
+    const state = getWeekState(week.num);
+    state.exercises = state.exercises.filter(e => e.id !== pendingDeleteId);
+    delete state.done[pendingDeleteId];
+    saveWeekState(week.num, state);
+    pendingDeleteId = null;
+    closeDeleteConfirm();
+    render();
+  }
+
+  function closeDeleteConfirm() {
+    document.getElementById('deleteConfirmOverlay').classList.remove('show');
+    pendingDeleteId = null;
+  }
+
+  // Close delete overlay on background click
+  document.getElementById('deleteConfirmOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeDeleteConfirm();
+  });
+
+  // === INTERACTIONS ===
+  function toggleExercise(exerciseId, event) {
+    event.stopPropagation();
+    const week = weeks[currentWeekIndex];
+    const state = getWeekState(week.num);
+    const newState = !state.done[exerciseId];
+
+    state.done[exerciseId] = newState;
+    saveWeekState(week.num, state);
+
+    if (newState) {
+      const el = event.target.closest('.exercise');
+      if (el) {
+        el.classList.add('just-done');
+        spawnConfetti(el);
+        setTimeout(() => el.classList.remove('just-done'), 600);
+      }
+    }
+
+    render();
+
+    // Check if all done
+    if (newState) {
+      const updated = getWeekState(week.num);
+      const allDone = updated.exercises.length > 0 && updated.exercises.every(ex => updated.done[ex.id]);
+      if (allDone) {
+        setTimeout(() => {
+          document.getElementById('weekCompleteOverlay').classList.add('show');
+        }, 600);
+      }
+    }
+  }
+
+  function spawnConfetti(el) {
+    const circle = el.querySelector('.check-circle');
+    if (!circle) return;
+    const rect = circle.getBoundingClientRect();
+    const card = el.closest('.day-card');
+    if (!card) return;
+    const containerRect = card.getBoundingClientRect();
+
+    for (let i = 0; i < 8; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'confetti-particle';
+      particle.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+      particle.style.left = (rect.left - containerRect.left + 15 + (Math.random() - 0.5) * 40) + 'px';
+      particle.style.top = (rect.top - containerRect.top + 15) + 'px';
+      particle.style.transform = `rotate(${Math.random() * 360}deg)`;
+      card.style.position = 'relative';
+      card.appendChild(particle);
+      setTimeout(() => particle.remove(), 900);
+    }
+  }
+
+  function changeWeek(delta) {
+    const newIndex = currentWeekIndex + delta;
+    if (newIndex >= 0 && newIndex < weeks.length) {
+      currentWeekIndex = newIndex;
+      closeMoveMenu();
+      render();
+      attachWeekListener(weeks[currentWeekIndex].num);
+    }
+  }
+
+  function closeOverlay() {
+    document.getElementById('weekCompleteOverlay').classList.remove('show');
+  }
+
+  // Close overlay on background click
+  document.getElementById('weekCompleteOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeOverlay();
+  });
+
+  // === INIT ===
+  render(); // Instant render from localStorage
+  migrateLocalStorageToFirebase(); // Push local data to Firebase (one-time)
+  initialFirebaseSync(); // Fetch latest from Firebase, re-render if newer
+  attachWeekListener(weeks[currentWeekIndex].num); // Real-time sync
+</script>
+
+</body>
+</html>
